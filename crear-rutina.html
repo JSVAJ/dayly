@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Crear Rutina</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/crear-rutina.css">
+</head>
+<body class="dark-mode">
+    <div class="main-wrapper">
+        <header class="main-header">
+            <a href="index.html" class="logo">Dayly</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Inicio</a></li>
+                    <li><a href="crear-rutina.html" class="nav-link active">Crear</a></li>
+                    <li><a href="dashboard.html" class="nav-link">Rutinas</a></li>
+                    <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                    <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                    <li class="theme-toggle">
+                        <button id="theme-btn">Modo Claro</button>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+        <main class="container form-container">
+            <section class="form-card">
+                <h2>Crear Nueva Rutina</h2>
+                <form id="tipo-rutina-form">
+                    <div class="form-group">
+                        <label for="tipo-rutina">Selecciona un tipo de rutina</label>
+                        <div class="custom-select">
+                            <div class="select-trigger" tabindex="0">
+                                <span>Selecciona...</span>
+                                <i class="fa-solid fa-angle-down"></i>
+                            </div>
+                            <ul class="options-list">
+                                <li data-value="matutina.html">Rutina Matutina</li>
+                                <li data-value="alimentacion.html">Alimentación</li>
+                                <li data-value="agua.html">Agua</li>
+                                <li data-value="ejercicio.html">Ejercicio</li>
+                                <li data-value="personal.html">Cuidado Personal</li>
+                                <li data-value="limpieza.html">Limpieza</li>
+                                <li data-value="trabajo.html">Trabajo</li>
+                                <li data-value="estudio.html">Estudio</li>
+                                <li data-value="finanzas.html">Finanzas</li>
+                                <li data-value="digital.html">Bienestar Digital</li>
+                                <li data-value="descanso.html">Descanso</li>
+                                <li data-value="familiar.html">Tiempo Familiar</li>
+                                <li data-value="creativa.html">Actividad Creativa</li>
+                                <li data-value="aprendizaje.html">Aprendizaje</li>
+                                <li data-value="espiritual.html">Espiritual</li>
+                                <li data-value="nocturna.html">Rutina Nocturna</li>
+                                <li data-value="otro.html">Otro</li>
+                            </ul>
+                        </div>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            } else {
+                body.classList.add('dark-mode');
+            }
+
+            const updateButtonText = () => {
+                if (body.classList.contains('dark-mode')) {
+                    themeButton.textContent = 'Modo Claro';
+                } else {
+                    themeButton.textContent = 'Modo Oscuro';
+                }
+            };
+
+            updateButtonText();
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.replace('dark-mode', 'light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                } else {
+                    body.classList.replace('light-mode', 'dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                }
+                updateButtonText();
+            });
+
+            // Lógica para el nuevo menú desplegable
+            const customSelect = document.querySelector('.custom-select');
+            const selectTrigger = customSelect.querySelector('.select-trigger');
+            const optionsList = customSelect.querySelector('.options-list');
+            const options = optionsList.querySelectorAll('li');
+
+            selectTrigger.addEventListener('click', () => {
+                optionsList.classList.toggle('show');
+                selectTrigger.querySelector('i').classList.toggle('fa-angle-up');
+                selectTrigger.querySelector('i').classList.toggle('fa-angle-down');
+            });
+
+            options.forEach(option => {
+                option.addEventListener('click', () => {
+                    const selectedValue = option.dataset.value;
+                    const selectedText = option.textContent;
+                    
+                    selectTrigger.querySelector('span').textContent = selectedText;
+                    optionsList.classList.remove('show');
+                    selectTrigger.querySelector('i').classList.remove('fa-angle-up');
+                    selectTrigger.querySelector('i').classList.add('fa-angle-down');
+
+                    // Redirigir a la URL correspondiente
+                    if (selectedValue) {
+                        window.location.href = selectedValue;
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!customSelect.contains(e.target)) {
+                    optionsList.classList.remove('show');
+                    selectTrigger.querySelector('i').classList.remove('fa-angle-up');
+                    selectTrigger.querySelector('i').classList.add('fa-angle-down');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

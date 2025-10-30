@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Iniciar Sesión</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="stylesheet" href="css/login.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+    <div class="main-wrapper">
+        <header class="main-header">
+            <a href="index.html" class="logo">Dayly</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Inicio</a></li>
+                    <li><a href="crear-rutina.html" class="nav-link">Crear</a></li>
+                    <li><a href="dashboard.html" class="nav-link">Rutinas</a></li>
+                    <li><a href="login.html" class="nav-link active">Iniciar Sesión</a></li>
+                    <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                    <li class="theme-toggle">
+                        <button id="theme-btn">Modo Oscuro</button>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+        <main class="container form-container">
+            <section class="form-card">
+                <h2>Iniciar Sesión</h2>
+                <form action="#" method="POST" id="login-form">
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Contraseña</label>
+                        <input type="password" id="password" name="password" required>
+                    </div>
+                    <button type="submit" class="btn primary-btn full-width">Iniciar Sesión</button>
+                </form>
+                <div class="divider">
+                    <span>o</span>
+                </div>
+                <button class="btn google-btn full-width">
+                    <i class="fa-brands fa-google"></i> Iniciar sesión con Google
+                </button>
+                <p class="redirect-text">¿Aún no tienes cuenta? <a href="register.html">Regístrate</a></p>
+            </section>
+        </main>
+    </div>
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            
+            // 1. Cargar el tema guardado
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            } else {
+                // Tema por defecto si no hay uno guardado
+                body.classList.add('dark-mode');
+            }
+
+            // 2. Actualizar el texto del botón
+            const updateButtonText = () => {
+                if (body.classList.contains('dark-mode')) {
+                    themeButton.textContent = 'Modo Claro';
+                } else {
+                    themeButton.textContent = 'Modo Oscuro';
+                }
+            };
+
+            updateButtonText();
+
+            // 3. Manejar el evento de clic en el botón
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.replace('dark-mode', 'light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                } else {
+                    body.classList.replace('light-mode', 'dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                }
+                updateButtonText();
+            });
+        });
+    </script>
+</body>
+</html>

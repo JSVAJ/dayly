@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Agua</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/crear-pagina.css">
+</head>
+<body class="dark-mode">
+
+    <header class="main-header">
+        <a href="index.html" class="logo">Dayly</a>
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">Inicio</a></li>
+                <li><a href="crear-rutina.html" class="nav-link">Crear</a></li>
+                <li><a href="alimentacion.html" class="nav-link">Alimentación</a></li>
+                <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                <li class="theme-toggle">
+                    <button id="theme-btn">Modo Claro</button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container form-container">
+        <section class="form-card">
+            <h2>Registro de Consumo de Agua</h2>
+            <form id="water-form">
+                <div class="form-group">
+                    <label for="time">Hora de Consumo</label>
+                    <input type="time" id="time" name="time" required>
+                </div>
+                <button type="submit" class="btn primary-btn full-width">Añadir Vaso de Agua</button>
+            </form>
+
+            <div class="water-log-container">
+                <h3>Resumen de Consumo Diario</h3>
+                <div id="water-log">
+                    </div>
+                <div id="totals">
+                    <h4>Totales Diarios</h4>
+                    <p>Total: <span id="total-water-vasos">0</span> vasos</p>
+                    <p>Total: <span id="total-water-ml">0</span> ml</p>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Configuración de Firebase ---
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "TU_AUTH_DOMAIN",
+            projectId: "TU_PROJECT_ID",
+            storageBucket: "TU_STORAGE_BUCKET",
+            messagingSenderId: "TU_MESSAGING_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+        
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const waterRef = collection(db, "water-consumption");
+
+        // Esta función muestra mensajes de confirmación o error
+        const showMessage = (message, title = "Información") => {
+            let box = document.querySelector('.message-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'message-box';
+                document.body.appendChild(box);
+            }
+            box.innerHTML = `
+                <h3>${title}</h3>
+                <p>${message}</p>
+                <button class="close-btn">Cerrar</button>
+            `;
+            box.querySelector('.close-btn').onclick = () => {
+                box.remove();
+            };
+            box.style.display = 'block';
+        };
+
+        // Lógica principal de la página, se ejecuta al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('water-form');
+            const timeInput = document.getElementById('time');
+            const waterLog = document.getElementById('water-log');
+            const totalWaterVasos = document.getElementById('total-water-vasos');
+            const totalWaterMl = document.getElementById('total-water-ml');
+            
+            // Establece la hora actual por defecto
+            const now = new Date();
+            const currentTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            timeInput.value = currentTime;
+
+            // --- Funcionalidad del tema Claro/Oscuro ---
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme');
+            const initialTheme = savedTheme || 'dark-mode';
+            body.classList.add(initialTheme);
+            themeButton.textContent = initialTheme === 'dark-mode' ? 'Modo Claro' : 'Modo Oscuro';
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.remove('dark-mode');
+                    body.classList.add('light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                    themeButton.textContent = 'Modo Oscuro';
+                } else {
+                    body.classList.remove('light-mode');
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                    themeButton.textContent = 'Modo Claro';
+                }
+            });
+
+            // Escucha los cambios en la colección de la base de datos
+            onSnapshot(query(waterRef, orderBy("createdAt", "desc")), (querySnapshot) => {
+                waterLog.innerHTML = '';
+                let totalVasos = 0;
+                let totalMl = 0;
+                let vasoCount = 0;
+                const dailyEntries = querySnapshot.docs.filter(doc => {
+                    const docDate = new Date(doc.data().createdAt).toDateString();
+                    const today = new Date().toDateString();
+                    return docDate === today;
+                });
+
+                if (dailyEntries.length === 0) {
+                    waterLog.innerHTML = '<p style="text-align:center;">Aún no hay registros de agua. ¡Añade uno!</p>';
+                    totalWaterVasos.textContent = 0;
+                    totalWaterMl.textContent = 0;
+                } else {
+                    dailyEntries.forEach((doc) => {
+                        const data = doc.data();
+                        const logItem = document.createElement('div');
+                        logItem.classList.add('water-log-item');
+                        vasoCount++;
+                        logItem.innerHTML = `
+                            <div class="log-details">
+                                <span>Vaso #${vasoCount}</span>
+                                <small>Hora: ${data.time}</small>
+                            </div>
+                            <div class="log-actions">
+                                <button class="delete-btn" data-id="${doc.id}"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        `;
+                        waterLog.appendChild(logItem);
+
+                        totalVasos++;
+                        totalMl += 250;
+                    });
+                }
+                
+                totalWaterVasos.textContent = totalVasos;
+                totalWaterMl.textContent = totalMl;
+            });
+
+            // Maneja el envío del formulario para añadir un nuevo registro
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const selectedTime = timeInput.value;
+                
+                try {
+                    await addDoc(waterRef, {
+                        amount: 1, // Siempre se guarda 1 vaso por cada registro
+                        time: selectedTime,
+                        createdAt: new Date().toISOString()
+                    });
+                    
+                    // Opcional: restablercer la hora a la actual después de guardar
+                    const now = new Date();
+                    timeInput.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+                    showMessage('Consumo de agua añadido con éxito.');
+                } catch (error) {
+                    console.error("Error al añadir consumo de agua: ", error);
+                    showMessage('Hubo un error al añadir el consumo. Por favor, inténtalo de nuevo.');
+                }
+            });
+
+            // Maneja la eliminación de un registro
+            waterLog.addEventListener('click', async (e) => {
+                const deleteBtn = e.target.closest('.delete-btn');
+                if (deleteBtn) {
+                    const docId = deleteBtn.dataset.id;
+                    if (docId) {
+                        try {
+                            await deleteDoc(doc(db, "water-consumption", docId));
+                            showMessage('Entrada eliminada con éxito.');
+                        } catch (error) {
+                            console.error("Error al eliminar la entrada: ", error);
+                            showMessage('Hubo un error al eliminar la entrada.');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

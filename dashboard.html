@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Mis Rutinas</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="dark-mode">
+    <div class="main-wrapper">
+        <header class="main-header">
+            <a href="index.html" class="logo">Dayly</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Inicio</a></li>
+                    <li><a href="crear-rutina.html" class="nav-link">Crear</a></li>
+                    <li><a href="dashboard.html" class="nav-link active">Rutinas</a></li>
+                    <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                    <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                    <li class="theme-toggle">
+                        <button id="theme-btn">Modo Claro</button>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+        <main class="container">
+            <section class="dashboard-header">
+                <h1>Hola, ¡Usuario!</h1>
+                <p>Aquí puedes gestionar y visualizar todas tus rutinas.</p>
+                <div class="actions">
+                    <a href="crear-rutina.html" class="btn primary-btn"><i class="fa-solid fa-plus"></i> Crear nueva rutina</a>
+                    <div class="search-bar">
+                        <input type="text" placeholder="Buscar rutina..." id="search-input">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </div>
+                </div>
+            </section>
+            <section class="routines-section">
+                <div class="routines-grid" id="routines-container">
+                    <p id="no-routines-message">No se encontraron rutinas. <a href="crear-rutina.html">¡Crea una ahora!</a></p>
+                </div>
+            </section>
+            <section class="calendar-section">
+                <h2>Calendario</h2>
+                <div class="calendar-placeholder">
+                    <p>Vista de calendario simulada.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+            <div id="user-id"></div>
+        </div>
+    </footer>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            } else {
+                body.classList.add('dark-mode');
+            }
+
+            const updateButtonText = () => {
+                if (body.classList.contains('dark-mode')) {
+                    themeButton.textContent = 'Modo Claro';
+                } else {
+                    themeButton.textContent = 'Modo Oscuro';
+                }
+            };
+
+            updateButtonText();
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.replace('dark-mode', 'light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                } else {
+                    body.classList.replace('light-mode', 'dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                }
+                updateButtonText();
+            });
+            
+            const searchInput = document.getElementById('search-input');
+            const routinesContainer = document.getElementById('routines-container');
+            const noRoutinesMessage = document.getElementById('no-routines-message');
+
+            function filterRoutines() {
+                const searchTerm = searchInput.value.toLowerCase();
+                const cards = routinesContainer.querySelectorAll('.routine-card');
+                let found = false;
+                
+                cards.forEach(card => {
+                    const routineName = card.getAttribute('data-routine-name');
+                    if (routineName && routineName.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        found = true;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                if (noRoutinesMessage) {
+                    noRoutinesMessage.style.display = found || routinesContainer.children.length > 1 ? 'none' : 'block';
+                }
+            }
+
+            searchInput.addEventListener('input', filterRoutines);
+
+            routinesContainer.addEventListener('click', (e) => {
+                const deleteBtn = e.target.closest('.delete-btn');
+                if (deleteBtn) {
+                    alert('Esta función requiere una base de datos para funcionar.');
+                }
+            });
+            
+            if (routinesContainer.children.length > 1) {
+                if (noRoutinesMessage) {
+                    noRoutinesMessage.style.display = 'none';
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Cuidado Personal</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/crear-pagina.css">
+</head>
+<body class="dark-mode">
+    <header class="main-header">
+        <a href="index.html" class="logo">Dayly</a>
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">Inicio</a></li>
+                <li><a href="crear-rutina.html" class="nav-link">Crear</a></li>
+                <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                <li class="theme-toggle">
+                    <button id="theme-btn">Modo Claro</button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+    <main class="container form-container">
+        <section class="form-card">
+            <h2>Crear Rutina de Cuidado Personal</h2>
+            <form action="#" method="POST" id="crear-rutina-form">
+                <div class="form-group">
+                    <label for="nombre">Nombre de la rutina</label>
+                    <input type="text" id="nombre" name="nombre" required>
+                </div>
+                <div class="form-group">
+                    <label for="hora-inicio">Hora de inicio</label>
+                    <input type="time" id="hora-inicio" name="hora-inicio">
+                </div>
+                <div class="form-group">
+                    <label for="actividades-title">Actividades (máximo 15, no obligatorias)</label>
+                    <div class="actividades-scroll-container">
+                        <div id="actividades-container">
+                            </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="frecuencia">Frecuencia</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" name="frecuencia" value="lunes"> Lun</label>
+                        <label><input type="checkbox" name="frecuencia" value="martes"> Mar</label>
+                        <label><input type="checkbox" name="frecuencia" value="miercoles"> Mié</label>
+                        <label><input type="checkbox" name="frecuencia" value="jueves"> Jue</label>
+                        <label><input type="checkbox" name="frecuencia" value="viernes"> Vie</label>
+                        <label><input type="checkbox" name="frecuencia" value="sabado"> Sáb</label>
+                        <label><input type="checkbox" name="frecuencia" value="domingo"> Dom</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="notas">Notas adicionales</label>
+                    <textarea id="notas" name="notas" rows="4"></textarea>
+                </div>
+                <button type="submit" class="btn primary-btn full-width">Guardar Rutina</button>
+            </form>
+        </section>
+    </main>
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const actividadesContainer = document.getElementById('actividades-container');
+            const numActividades = 15;
+
+            // Generar dinámicamente los campos de actividad
+            for (let i = 1; i <= numActividades; i++) {
+                const actividadItem = document.createElement('div');
+                actividadItem.classList.add('actividad-item');
+                actividadItem.innerHTML = `
+                    <div class="actividad-header">
+                        <label for="actividad${i}">Actividad ${i}</label>
+                    </div>
+                    <input type="text" id="actividad${i}" name="actividad${i}" placeholder="Ej: Cuidar mi piel">
+                    <div class="actividad-detalles">
+                        <label for="duracion${i}">Duración (minutos):</label>
+                        <input type="number" id="duracion${i}" name="duracion${i}" min="1" placeholder="Ej: 10">
+                    </div>
+                `;
+                actividadesContainer.appendChild(actividadItem);
+            }
+
+            // Función para mostrar mensajes (reemplazo de alert)
+            function showMessage(message) {
+                const messageBox = document.createElement('div');
+                messageBox.classList.add('message-box');
+                messageBox.innerHTML = `
+                    <p>${message}</p>
+                    <button class="close-btn">&times;</button>
+                `;
+                document.body.appendChild(messageBox);
+                const closeBtn = messageBox.querySelector('.close-btn');
+                closeBtn.addEventListener('click', () => {
+                    messageBox.remove();
+                });
+            }
+
+            // Lógica para el modo oscuro/claro
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme');
+            const initialTheme = savedTheme || 'dark-mode';
+            body.classList.add(initialTheme);
+            themeButton.textContent = initialTheme === 'dark-mode' ? 'Modo Claro' : 'Modo Oscuro';
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.remove('dark-mode');
+                    body.classList.add('light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                    themeButton.textContent = 'Modo Oscuro';
+                } else {
+                    body.classList.remove('light-mode');
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                    themeButton.textContent = 'Modo Claro';
+                }
+            });
+
+            const crearRutinaForm = document.getElementById('crear-rutina-form');
+            crearRutinaForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const nombre = document.getElementById('nombre').value;
+                const notas = document.getElementById('notas').value;
+                const frecuencia = [];
+                const checkboxes = document.querySelectorAll('input[name="frecuencia"]:checked');
+                checkboxes.forEach(checkbox => {
+                    frecuencia.push(checkbox.value);
+                });
+
+                const horaInicio = document.getElementById('hora-inicio').value;
+                const actividades = [];
+                for (let i = 1; i <= numActividades; i++) {
+                    const actividadNombre = document.getElementById(`actividad${i}`).value;
+                    const duracion = document.getElementById(`duracion${i}`).value;
+                    if (actividadNombre) {
+                        actividades.push({
+                            nombre: actividadNombre,
+                            duracion: duracion
+                        });
+                    }
+                }
+                
+                const rutinaData = {
+                    nombre,
+                    tipo: 'personal',
+                    frecuencia,
+                    notas,
+                    opciones: {
+                        horaInicio,
+                        actividades
+                    }
+                };
+                
+                let rutinas = JSON.parse(localStorage.getItem('rutinas')) || [];
+                rutinas.push(rutinaData);
+                localStorage.setItem('rutinas', JSON.stringify(rutinas));
+
+                showMessage('Rutina de Cuidado Personal guardada con éxito.');
+                crearRutinaForm.reset();
+            });
+        });
+    </script>
+</body>
+</html>

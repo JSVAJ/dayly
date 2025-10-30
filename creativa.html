@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Creativa</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/crear-pagina.css">
+</head>
+<body>
+    <div class="main-wrapper">
+        <header class="main-header">
+            <a href="index.html" class="logo">Dayly</a>
+            <nav class="main-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" class="nav-link">Inicio</a></li>
+                    <li><a href="crear-rutina.html" class="nav-link active">Crear</a></li>
+                    <li><a href="dashboard.html" class="nav-link">Rutinas</a></li>
+                    <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                    <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                    <li class="theme-toggle">
+                        <button id="theme-btn">Modo Oscuro</button>
+                    </li>
+                </ul>
+            </nav>
+        </header>
+        <main class="container form-container">
+            <section class="form-card">
+                <h2>Crear Rutina Creativa</h2>
+                <form action="#" method="POST" id="crear-rutina-form">
+                    <div class="form-group">
+                        <label for="nombre">Nombre de la rutina</label>
+                        <input type="text" id="nombre" name="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="tareas-title">Actividades Creativas (máximo 15)</label>
+                        <div class="actividades-scroll-container">
+                            <div id="tareas-container">
+                                </div>
+                        </div>
+                    </div>
+                    <button type="button" id="add-tarea-btn" class="btn secondary-btn">Añadir Tarea</button>
+                    <div class="form-group">
+                        <label for="frecuencia">Frecuencia</label>
+                        <div class="checkbox-group">
+                            <label><input type="checkbox" name="frecuencia" value="lunes"> Lun</label>
+                            <label><input type="checkbox" name="frecuencia" value="martes"> Mar</label>
+                            <label><input type="checkbox" name="frecuencia" value="miercoles"> Mié</label>
+                            <label><input type="checkbox" name="frecuencia" value="jueves"> Jue</label>
+                            <label><input type="checkbox" name="frecuencia" value="viernes"> Vie</label>
+                            <label><input type="checkbox" name="frecuencia" value="sabado"> Sáb</label>
+                            <label><input type="checkbox" name="frecuencia" value="domingo"> Dom</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="notas">Notas adicionales</label>
+                        <textarea id="notas" name="notas" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn primary-btn full-width">Guardar Rutina</button>
+                </form>
+            </section>
+        </main>
+    </div>
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tareasContainer = document.getElementById('tareas-container');
+            const addTareaBtn = document.getElementById('add-tarea-btn');
+            let tareaCount = 0;
+
+            const addTareaField = () => {
+                if (tareaCount >= 15) {
+                    showMessage('Máximo 15 tareas por rutina.');
+                    return;
+                }
+                tareaCount++;
+                const tareaItem = document.createElement('div');
+                tareaItem.classList.add('actividad-item');
+                tareaItem.innerHTML = `
+                    <div class="actividad-header">
+                        <label for="tarea${tareaCount}">Actividad ${tareaCount}</label>
+                    </div>
+                    <input type="text" id="tarea${tareaCount}" name="tarea${tareaCount}" placeholder="Ej: Escribir un diario">
+                    <div class="actividad-detalles">
+                        <label for="duracion${tareaCount}">Duración (minutos):</label>
+                        <input type="number" id="duracion${tareaCount}" name="duracion${tareaCount}" min="1" placeholder="Ej: 30">
+                    </div>
+                `;
+                tareasContainer.appendChild(tareaItem);
+            };
+
+            addTareaBtn.addEventListener('click', addTareaField);
+            
+            // Añadir el primer campo por defecto
+            addTareaField();
+
+            // Función para mostrar mensajes (reemplazo de alert)
+            function showMessage(message) {
+                const messageBox = document.createElement('div');
+                messageBox.classList.add('message-box');
+                messageBox.innerHTML = `
+                    <p>${message}</p>
+                    <button class="close-btn">&times;</button>
+                `;
+                document.body.appendChild(messageBox);
+                const closeBtn = messageBox.querySelector('.close-btn');
+                closeBtn.addEventListener('click', () => {
+                    messageBox.remove();
+                });
+            }
+
+            // Lógica para el manejo de los modos de tema
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                body.classList.add(savedTheme);
+            } else {
+                body.classList.add('dark-mode');
+            }
+
+            const updateButtonText = () => {
+                if (body.classList.contains('dark-mode')) {
+                    themeButton.textContent = 'Modo Claro';
+                } else {
+                    themeButton.textContent = 'Modo Oscuro';
+                }
+            };
+
+            updateButtonText();
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.replace('dark-mode', 'light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                } else {
+                    body.classList.replace('light-mode', 'dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                }
+                updateButtonText();
+            });
+
+            const crearRutinaForm = document.getElementById('crear-rutina-form');
+            crearRutinaForm.addEventListener('submit', (event) => {
+                event.preventDefault();
+
+                const nombre = document.getElementById('nombre').value;
+                const notas = document.getElementById('notas').value;
+                const frecuencia = [];
+                const checkboxes = document.querySelectorAll('input[name="frecuencia"]:checked');
+                checkboxes.forEach(checkbox => {
+                    frecuencia.push(checkbox.value);
+                });
+
+                const tareas = [];
+                for (let i = 1; i <= tareaCount; i++) {
+                    const tareaNombre = document.getElementById(`tarea${i}`).value;
+                    const duracion = document.getElementById(`duracion${i}`).value;
+                    if (tareaNombre) {
+                        tareas.push({
+                            nombre: tareaNombre,
+                            duracion: duracion
+                        });
+                    }
+                }
+                
+                const rutinaData = {
+                    nombre,
+                    tipo: 'creativa',
+                    frecuencia,
+                    notas,
+                    opciones: {
+                        tareas
+                    }
+                };
+                
+                let rutinas = JSON.parse(localStorage.getItem('rutinas')) || [];
+                rutinas.push(rutinaData);
+                localStorage.setItem('rutinas', JSON.stringify(rutinas));
+
+                showMessage('Rutina Creativa guardada con éxito.');
+                crearRutinaForm.reset();
+                tareasContainer.innerHTML = '';
+                tareaCount = 0;
+                addTareaField();
+            });
+        });
+    </script>
+</body>
+</html>

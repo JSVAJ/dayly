@@ -1,0 +1,163 @@
+/* ========================================================== */
+/* === Estilos del Chatbot (Página Completa) - Estilo Chat Simple === */
+/* ========================================================== */
+
+/* Sección que contiene el Chatbot en la página */
+.chatbot-page-section {
+    padding: 3rem 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.page-title {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.page-subtitle {
+    font-size: 1.1rem;
+    color: var(--text-color); 
+    margin-bottom: 2rem; /* Más espacio */
+    text-align: center;
+    max-width: 600px;
+}
+
+/* Ventana principal del chat */
+.chatbot-window-full {
+    width: 95%;
+    max-width: 700px; /* Tamaño de ventana de chat típico */
+    height: 70vh; 
+    min-height: 500px;
+    background-color: var(--card-bg-color); /* Color de fondo del chat */
+    border-radius: 12px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4); 
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-color); /* Borde sutil */
+}
+
+/* Área de mensajes (El lienzo del chat) */
+.chatbot-messages {
+    flex-grow: 1;
+    padding: 20px 20px 0 20px; /* Padding, quitamos el espacio de abajo para los botones */
+    overflow-y: auto;
+    background-color: var(--bg-color); /* Fondo negro/claro principal para simular la app de chat */
+    scrollbar-width: thin;
+    scrollbar-color: var(--primary-color) transparent;
+}
+
+/* Estilos para el scrollbar */
+.chatbot-messages::-webkit-scrollbar { width: 8px; }
+.chatbot-messages::-webkit-scrollbar-thumb { background-color: var(--primary-color); border-radius: 4px; }
+.chatbot-messages::-webkit-scrollbar-track { background-color: var(--input-bg-color); }
+
+
+/* ==================================== */
+/* === Estilos de Burbujas de Mensaje === */
+/* ==================================== */
+
+.message {
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    max-width: 80%;
+}
+
+.message-text {
+    padding: 10px 15px;
+    border-radius: 18px;
+    line-height: 1.5; 
+    font-size: 1rem;
+    word-wrap: break-word;
+    box-shadow: 0 1px 1px rgba(0, 0, 0, 0.1); /* Sombra sutil a la burbuja */
+}
+
+/* Mensajes del bot (Izquierda - Burbuja de App) */
+.bot-message {
+    align-self: flex-start;
+}
+
+.bot-message .message-text {
+    /* Color de burbuja neutral, texto legible */
+    background-color: var(--card-bg-color); 
+    color: var(--text-color); 
+    border-top-left-radius: 4px; /* Estilo de chat: la esquina de la cola es más cuadrada */
+}
+
+/* Mensajes del usuario (Derecha - Burbuja Morada) */
+.user-message {
+    align-self: flex-end;
+}
+
+.user-message .message-text {
+    /* Color principal de la app (Morado) */
+    background-color: var(--primary-color);
+    color: #FFFFFF; /* Texto siempre blanco en la burbuja morada */
+    border-top-right-radius: 4px;
+}
+
+
+/* ==================================== */
+/* === Estilos de Botones de Opciones (Quick Replies) === */
+/* ==================================== */
+
+/* Contenedor de las opciones de respuesta del bot */
+.chatbot-options-container {
+    display: flex;
+    flex-wrap: wrap; /* Permite que los botones se envuelvan */
+    justify-content: flex-start; /* Se alinean a la izquierda como un chat */
+    gap: 8px; /* Espacio más compacto */
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    max-width: 100%;
+}
+
+/* Botones de opción (Simples y compactos) */
+.chatbot-option-btn {
+    padding: 8px 15px; 
+    /* CAMBIO CLAVE: Sin borde, sin fondo (color de texto sutil), se ve como un enlace de respuesta rápida */
+    border: none;
+    border-radius: 20px; /* Más redondos */
+    background-color: var(--input-bg-color); /* Fondo neutral */
+    color: var(--text-color); /* Color de texto normal */
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.2s, transform 0.1s;
+    font-size: 0.9rem;
+    box-shadow: none; /* Sin sombra */
+}
+
+.chatbot-option-btn:hover {
+    /* El morado solo aparece al interactuar */
+    background-color: var(--primary-color);
+    color: #FFFFFF; 
+    transform: translateY(-1px); 
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* El mensaje del usuario que fue una selección (para que se vea como una respuesta rápida) */
+.user-selection .message-text {
+    font-weight: 500; 
+    font-style: italic; /* Sutil indicación de que fue una selección */
+}
+
+
+/* ==================================== */
+/* === Área de Entrada (Deshabilitada) === */
+/* ==================================== */
+
+.chatbot-input-area {
+    padding: 10px 20px; /* Padding más compacto */
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-shrink: 0; 
+    background-color: var(--secondary-bg-color);
+    opacity: 0.5;
+    pointer-events: none;
+}

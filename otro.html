@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dayly - Actividad Personalizada</title>
+    <link rel="icon" type="image/x-icon" href="imagenes/dayly_ico.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="css/crear-pagina.css">
+</head>
+<body class="dark-mode">
+
+    <header class="main-header">
+        <a href="index.html" class="logo">Dayly</a>
+        <nav class="main-nav">
+            <ul class="nav-list">
+                <li><a href="index.html" class="nav-link">Inicio</a></li>
+                <li><a href="crear-rutina.html" class="nav-link">Crear</a></li>
+                <li><a href="login.html" class="nav-link">Iniciar Sesión</a></li>
+                <li><a href="register.html" class="nav-link">Registrarse</a></li>
+                <li class="theme-toggle">
+                    <button id="theme-btn">Modo Claro</button>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container form-container">
+        <section class="form-card">
+            <h2>Crear Actividad Personalizada</h2>
+
+            <form id="custom-activity-form">
+                <div class="form-group">
+                    <label for="activity-name">Nombre de la Actividad</label>
+                    <input type="text" id="activity-name" placeholder="Ej: Leer, Meditar, Estudiar..." required>
+                </div>
+                <div class="form-group">
+                    <label for="activity-time">Tiempo (minutos)</label>
+                    <input type="number" id="activity-time" placeholder="Ej: 30" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label for="activity-description">Descripción (Opcional)</label>
+                    <textarea id="activity-description" rows="3" placeholder="Añade una descripción breve..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn primary-btn full-width">Añadir Actividad</button>
+                </div>
+            </form>
+
+            <div class="custom-activity-list-container">
+                <h3>Mis Actividades Personalizadas</h3>
+                <div id="activity-list">
+                    </div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Dayly. Todos los derechos reservados.</p>
+            <div class="social-links">
+                <a href="#">Youtube</a>
+                <a href="#">Instagram</a>
+                <a href="#">Contacto</a>
+            </div>
+        </div>
+    </footer>
+    
+    <script src="js/main.js"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, doc, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- Configuración de Firebase ---
+        // Asegúrate de que esta configuración coincida con la de tu proyecto.
+        const firebaseConfig = {
+            apiKey: "TU_API_KEY",
+            authDomain: "TU_AUTH_DOMAIN",
+            projectId: "TU_PROJECT_ID",
+            storageBucket: "TU_STORAGE_BUCKET",
+            messagingSenderId: "TU_MESSAGING_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+        
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const activitiesRef = collection(db, "custom-activities");
+
+        // Esta función muestra mensajes de confirmación o error
+        const showMessage = (message, title = "Información") => {
+            let box = document.querySelector('.message-box');
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'message-box';
+                document.body.appendChild(box);
+            }
+            box.innerHTML = `
+                <h3>${title}</h3>
+                <p>${message}</p>
+                <button class="close-btn">Cerrar</button>
+            `;
+            box.querySelector('.close-btn').onclick = () => {
+                box.remove();
+            };
+            box.style.display = 'block';
+        };
+
+        // Lógica principal de la página, se ejecuta al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('custom-activity-form');
+            const activityNameInput = document.getElementById('activity-name');
+            const activityTimeInput = document.getElementById('activity-time');
+            const activityDescriptionInput = document.getElementById('activity-description');
+            const activityList = document.getElementById('activity-list');
+
+            // --- Funcionalidad del tema Claro/Oscuro ---
+            const themeButton = document.getElementById('theme-btn');
+            const body = document.body;
+            const savedTheme = localStorage.getItem('theme');
+            const initialTheme = savedTheme || 'dark-mode';
+            body.classList.add(initialTheme);
+            themeButton.textContent = initialTheme === 'dark-mode' ? 'Modo Claro' : 'Modo Oscuro';
+
+            themeButton.addEventListener('click', () => {
+                if (body.classList.contains('dark-mode')) {
+                    body.classList.remove('dark-mode');
+                    body.classList.add('light-mode');
+                    localStorage.setItem('theme', 'light-mode');
+                    themeButton.textContent = 'Modo Oscuro';
+                } else {
+                    body.classList.remove('light-mode');
+                    body.classList.add('dark-mode');
+                    localStorage.setItem('theme', 'dark-mode');
+                    themeButton.textContent = 'Modo Claro';
+                }
+            });
+
+            // Escucha los cambios en la colección de la base de datos
+            onSnapshot(query(activitiesRef, orderBy("createdAt", "desc")), (querySnapshot) => {
+                activityList.innerHTML = '';
+                
+                if (querySnapshot.docs.length === 0) {
+                    activityList.innerHTML = '<p style="text-align:center;">Aún no hay actividades personalizadas. ¡Añade una!</p>';
+                } else {
+                    querySnapshot.forEach((doc) => {
+                        const data = doc.data();
+                        const listItem = document.createElement('div');
+                        listItem.classList.add('activity-item');
+                        listItem.innerHTML = `
+                            <div class="activity-details">
+                                <span class="activity-title">${data.name}</span>
+                                <small>${data.time} minutos</small>
+                                <p class="activity-description">${data.description || 'Sin descripción'}</p>
+                            </div>
+                            <div class="activity-actions">
+                                <button class="delete-btn" data-id="${doc.id}"><i class="fas fa-trash-alt"></i></button>
+                            </div>
+                        `;
+                        activityList.appendChild(listItem);
+                    });
+                }
+            });
+
+            // Maneja el envío del formulario para añadir una nueva actividad
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = activityNameInput.value;
+                const time = parseInt(activityTimeInput.value, 10);
+                const description = activityDescriptionInput.value;
+
+                if (isNaN(time) || time <= 0) {
+                    showMessage('Por favor, ingresa un tiempo válido en minutos.');
+                    return;
+                }
+                
+                try {
+                    await addDoc(activitiesRef, {
+                        name: name,
+                        time: time,
+                        description: description,
+                        createdAt: new Date().toISOString()
+                    });
+                    
+                    form.reset();
+                    showMessage('Actividad personalizada añadida con éxito.');
+                } catch (error) {
+                    console.error("Error al añadir la actividad: ", error);
+                    showMessage('Hubo un error al añadir la actividad. Por favor, inténtalo de nuevo.');
+                }
+            });
+
+            // Maneja la eliminación de una actividad
+            activityList.addEventListener('click', async (e) => {
+                const deleteBtn = e.target.closest('.delete-btn');
+                if (deleteBtn) {
+                    const docId = deleteBtn.dataset.id;
+                    if (docId) {
+                        try {
+                            await deleteDoc(doc(db, "custom-activities", docId));
+                            showMessage('Actividad eliminada con éxito.');
+                        } catch (error) {
+                            console.error("Error al eliminar la actividad: ", error);
+                            showMessage('Hubo un error al eliminar la actividad.');
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
